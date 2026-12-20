@@ -28,6 +28,13 @@ x <- read_tsv("MF_vs_Control_test.tsv")
 x[, fdr := bh_values(p_value, method, paste(geneset, group))]
 write_tsv(x, "MF_vs_Control_test.tsv")
 
+# Legacy remission-only table: 12 -> 8 (same family as 03g raw panel).
+if (file.exists(file.path(resd, "MF_vs_Healthy_test.tsv"))) {
+  x <- read_tsv("MF_vs_Healthy_test.tsv")
+  x[, fdr := bh_values(p_value, method, paste(geneset, group))]
+  write_tsv(x, "MF_vs_Healthy_test.tsv")
+}
+
 # Cell-level residualized scores: 12 -> 8.
 x <- read_tsv("02_drift_corrected_scores.tsv")
 x[, corr_fdr := bh_values(corr_p, score)]
