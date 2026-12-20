@@ -1,0 +1,19 @@
+item	metric	numerator	denominator	pct
+hcpa_label	concordant_within_endo	1982	2110	93.9
+hcpa_label	ec_calls_within_endo	1982	2030	97.6
+baccin_labels	concordant_within_endo	1389	2110	65.8
+baccin_labels	ec_calls_within_endo	1389	1395	99.6
+baryawno_label_CellType	concordant_within_endo	2051	2110	97.2
+baryawno_label_CellType	ec_calls_within_endo	2051	2140	95.8
+baryawno_label_subtype	concordant_within_endo	1956	2110	92.7
+baryawno_label_subtype	ec_calls_within_endo	1956	1973	99.1
+subtype:Endothelial_Sinusoidal	n_cells	182	2110	8.6
+subtype:Endothelial_arterial	n_cells	780	2110	37
+subtype:Endothelial_arteriolar	n_cells	994	2110	47.1
+subtype:Fibro-1	n_cells	97	2110	4.6
+subtype:OLC-1	n_cells	6	2110	0.3
+subtype:Pericyte	n_cells	51	2110	2.4
+marker_score	median_endo		2110	1.178
+marker_score	median_non_endo		4568	0
+marker_score	auc_endo_vs_non		4568	0.968
+marker_score	pct_endo_above_zero	1989	2110	94.3

@@ -1,0 +1,9 @@
+analysis	gene_set	n_CML	n_Normal	delta_mean	p_wilcoxon	cliffs_delta
+all_5CML_vs_6Normal	Endo_junction	5	6	-1.96	0.927	-0.07
+excl_CML22_4CML_vs_6Normal	Endo_junction	4	6	-61.01	0.456	-0.33
+all_5CML_vs_6Normal	Mechanosensor	5	6	-9.36	0.927	-0.07
+excl_CML22_4CML_vs_6Normal	Mechanosensor	4	6	-70.78	0.594	-0.25
+all_5CML_vs_6Normal	Hippo_core	5	6	-46.84	0.411	-0.33
+excl_CML22_4CML_vs_6Normal	Hippo_core	4	6	-50.17	0.456	-0.33
+all_5CML_vs_6Normal	YAP_TAZ_target	5	6	-3.8	0.315	0.4
+excl_CML22_4CML_vs_6Normal	YAP_TAZ_target	4	6	-29.66	0.456	0.33

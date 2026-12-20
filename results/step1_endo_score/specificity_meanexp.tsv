@@ -1,0 +1,17 @@
+geneset	celltype	mean_logexp
+Hippo_core	Endothelial-cells	0.226683412902394
+Hippo_core	MSCs	0.222187584986414
+Hippo_core	OLCs	0.196180013903509
+Hippo_core	Pericytes	0.172287571941109
+YAP_TAZ_target	Endothelial-cells	0.231660613869364
+YAP_TAZ_target	MSCs	0.62467389305722
+YAP_TAZ_target	OLCs	0.680862758192492
+YAP_TAZ_target	Pericytes	0.419875239435076
+Mechanosensor	Endothelial-cells	0.675348196551339
+Mechanosensor	MSCs	0.307974230635308
+Mechanosensor	OLCs	0.257448725479168
+Mechanosensor	Pericytes	0.293406708176762
+Endo_junction	Endothelial-cells	0.676630119896637
+Endo_junction	MSCs	0.0936960217680264
+Endo_junction	OLCs	0.144057025346345
+Endo_junction	Pericytes	0.0782107912422962
