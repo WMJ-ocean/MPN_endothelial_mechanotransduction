@@ -25,6 +25,8 @@ results/replication/          endothelial recovery counts for GSE228995 (TSV)
 
 Scripts were written for the authors' local working tree and contain absolute paths (e.g. `base <- ...`); adjust those paths (and the input file locations noted in the headers) to your environment before running. Input RDS objects for GSE228995 (~1.4 GB) and the downloaded GEO objects are not included.
 
+**Multiplicity correction (v15n).** AUCell and UCell have identical ranks and p-values in this dataset (a constant score offset). They therefore contribute only once to each Benjamini–Hochberg family; UCell rows are retained in the result tables and inherit the corresponding AUCell FDR. Raw p-values and effect sizes are unchanged. `code/recalculate_fdr_v15n.R` documents the recalculation, and `results/v15n_fdr_changes.tsv` lists every adjusted value.
+
 ## Pipeline order
 
 | Step | Script | Main outputs |
@@ -40,7 +42,8 @@ Scripts were written for the authors' local working tree and contain absolute pa
 | Mouse validation (GSE228995) | `02b_gse228995_mouse_endo.R` | `results/validation/gse228995_*.tsv`, `results/replication/endothelial_count.tsv` |
 | Sample-level and mixed-effects re-analysis | `03a_extract_sample_map.R`, `03b_sample_level_analysis.R` | `sample_map_endo.tsv`, `04_sample_level_pseudobulk.tsv`, `04a_sample_level_tests.tsv`, `04b_mixed_model_tests.tsv`, `04c_subtype_sample_level_tests.tsv`, `04d_within_sample_residualization.tsv` |
 | Sample-level depth check (Wilcoxon, LMM) | `verify_depth_v15l.R` | printed statistics; no table written |
-| Figures | `make_figs_1_4.py`, `make_fig1_fig2_fig4_v15j.py`, `make_fig3_v15j.py`, `make_fig5.py`, `06_fig_subtype_stratified.R` | main figures |
+| BH deduplication audit | `recalculate_fdr_v15n.R` | updated FDR columns; `results/v15n_fdr_changes.tsv` |
+| Figures | `make_figs_1_4.py`, `make_fig1_fig2_fig4_v15n.py`, `make_fig3_v15j.py`, `make_fig5.py`, `06_fig_subtype_stratified.R` | main figures |
 
 ## Result tables mapped to the manuscript
 

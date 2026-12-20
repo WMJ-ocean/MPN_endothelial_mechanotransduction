@@ -15,6 +15,17 @@ d[, grp2 := fifelse(group == "MF", "MF", "Control")]
 cat("cells:", nrow(d), " samples:", uniqueN(d$sample), "\n")
 print(d[, .(n_cells = .N), by = .(sample, group)][order(group, sample)])
 
+# BH correction counts AUCell/UCell once because their p-values are identical.
+bh_dedup_ucell <- function(p, score, id = NULL) {
+  keep <- !grepl("^ucell_", score)
+  out <- rep(NA_real_, length(p))
+  out[keep] <- p.adjust(p[keep], "BH")
+  if (is.null(id)) id <- sub("^(ssg|aucell|ucell)_", "", score)
+  au <- which(grepl("^aucell_", score)); uc <- which(!keep)
+  out[uc] <- out[au[match(id[uc], id[au])]]
+  out
+}
+
 methods <- c("ssg", "aucell", "ucell")
 gsets   <- c("Hippo_core", "YAP_TAZ_target", "Mechanosensor", "Endo_junction")
 score_cols  <- as.vector(outer(methods, gsets, paste, sep = "_"))
@@ -49,8 +60,8 @@ res <- rbindlist(lapply(score_cols, function(sc) {
                resid_cliff = cliff(ar, br), resid_p = wilcox.test(ar, br, exact = FALSE)$p.value)
   }))
 }))
-res[, raw_fdr := p.adjust(raw_p, "BH"), by = contrast]
-res[contrast == "MF_vs_Control", resid_fdr := p.adjust(resid_p, "BH")]
+res[, raw_fdr := bh_dedup_ucell(raw_p, score_col), by = contrast]
+res[contrast == "MF_vs_Control", resid_fdr := bh_dedup_ucell(resid_p, score_col)]
 fwrite(res, "03_results/step1_endo_score/04a_sample_level_tests.tsv", sep = "\t")
 
 # ---------- 3. mixed-effects models: score ~ group + (1|sample) ----------
@@ -74,7 +85,7 @@ mm <- rbindlist(lapply(score_cols, function(sc) {
                ICC = vc$vcov[vc$grp == "sample"] / sum(vc$vcov))
   }))
 }))
-mm[, fdr := p.adjust(LRT_p, "BH"), by = kind]
+mm[, fdr := bh_dedup_ucell(LRT_p, score_col), by = kind]
 fwrite(mm, "03_results/step1_endo_score/04b_mixed_model_tests.tsv", sep = "\t")
 
 # ---------- 4. subtype-stratified sample-level tests (MF vs Control) ----------
@@ -95,8 +106,8 @@ sres <- rbindlist(lapply(score_cols, function(sc) {
                resid_delta = mean(ar) - mean(br), resid_cliff = cliff(ar, br), resid_p = wilcox.test(ar, br, exact = FALSE)$p.value)
   }))
 }))
-sres[, raw_fdr := p.adjust(raw_p, "BH")]
-sres[, resid_fdr := p.adjust(resid_p, "BH")]
+sres[, raw_fdr := bh_dedup_ucell(raw_p, score_col, paste(subtype, sub("^(ssg|aucell|ucell)_", "", score_col)))]
+sres[, resid_fdr := bh_dedup_ucell(resid_p, score_col, paste(subtype, sub("^(ssg|aucell|ucell)_", "", score_col)))]
 fwrite(sres, "03_results/step1_endo_score/04c_subtype_sample_level_tests.tsv", sep = "\t")
 
 # ---------- 5. within-sample residualization sensitivity ----------
@@ -113,7 +124,7 @@ ws_cell <- rbindlist(lapply(score_cols, function(sc) {
              delta = median(a) - median(b), cliff = cliff(a, b),
              p = wilcox.test(a, b, exact = FALSE)$p.value)
 }))
-ws_cell[, fdr := p.adjust(p, "BH")]
+ws_cell[, fdr := bh_dedup_ucell(p, score_col)]
 ws_pb <- rbindlist(lapply(score_cols, function(sc) {
   ws[, .(m = mean(as.numeric(get(paste0(sc, "_wsres"))))), by = .(sample, grp2)][, score_col := sc]
 }))
@@ -124,7 +135,7 @@ ws_samp <- rbindlist(lapply(score_cols, function(sc) {
              delta = mean(a) - mean(b), cliff = cliff(a, b),
              p = wilcox.test(a, b, exact = FALSE)$p.value)
 }))
-ws_samp[, fdr := p.adjust(p, "BH")]
+ws_samp[, fdr := bh_dedup_ucell(p, score_col)]
 fwrite(rbind(ws_cell, ws_samp), "03_results/step1_endo_score/04d_within_sample_residualization.tsv", sep = "\t")
 
 cat("\nDONE\n")

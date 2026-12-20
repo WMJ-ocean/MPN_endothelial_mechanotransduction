@@ -6,7 +6,7 @@
 
 suppressMessages({ library(data.table) })
 
-base <- "C:/Users/Hero/WorkBuddy/2026-10-14-23-35-01/outputs/pv_hotspot/MPN_mechano_YAP"
+base <- "E:/WorkBuddy/2026-10-14-23-35-01/outputs/pv_hotspot/MPN_mechano_YAP"
 resd <- file.path(base, "03_results/step1_endo_score")
 
 corr <- fread(file.path(resd, "02_drift_corrected_cells.tsv"))
@@ -36,7 +36,14 @@ for (st in unique(corr$endo_subtype)) {
       cliffs_delta = cliff(av, bv), stringsAsFactors = FALSE))
   }
 }
-out$fdr <- p.adjust(out$p_value, "BH")
+# Count AUCell/UCell once in BH; their p-values are identical.
+out$fdr <- NA_real_
+bh_keep <- out$method != "ucell"
+out$fdr[bh_keep] <- p.adjust(out$p_value[bh_keep], "BH")
+au <- which(out$method == "aucell"); uc <- which(out$method == "ucell")
+out$fdr[uc] <- out$fdr[au[match(
+  paste(out$subtype[uc], out$gene_set[uc]),
+  paste(out$subtype[au], out$gene_set[au]))]]
 
 cat("=== RESIDUALIZED scores: MF vs Control, stratified by subtype ===\n")
 print(out[order(out$subtype, out$gene_set, out$method),

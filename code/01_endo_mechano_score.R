@@ -182,7 +182,15 @@ desc <- cmp[cmp$group %in% c("MF","Healthy","PostTX"), ]
 test <- cmp[cmp$group %in% c("MF_vs_Control","MF_vs_Healthy","MF_vs_PostTX"), ]
 colnames(test)[colnames(test) == "mean"] <- "delta_median"
 colnames(test)[colnames(test) == "sd"]   <- "p_value"
-test$fdr <- p.adjust(test$p_value, method = "BH")
+# AUCell and UCell have identical ranks and p-values here (constant offset).
+# Count them once in the BH family, then copy the AUCell FDR to UCell.
+test$fdr <- NA_real_
+bh_keep <- test$method != "ucell"
+test$fdr[bh_keep] <- p.adjust(test$p_value[bh_keep], method = "BH")
+au <- which(test$method == "aucell"); uc <- which(test$method == "ucell")
+test$fdr[uc] <- test$fdr[au[match(
+  paste(test$geneset[uc], test$group[uc]),
+  paste(test$geneset[au], test$group[au]))]]
 write.table(desc, file = file.path(outdir, "group_summary.tsv"),
             sep = "\t", row.names = FALSE, quote = FALSE)
 write.table(test, file = file.path(outdir, "MF_vs_Control_test.tsv"),

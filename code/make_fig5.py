@@ -51,7 +51,7 @@ for name, col, df in METHODS:
     rows.append((name, d, cd, p, "+" if d > 0 else "-"))
 res = pd.DataFrame(rows, columns=["method", "delta", "cliff", "p", "sign"])
 # FDR 必须与正文/Table 2 同源，不在此处另算 BH：
-#  - GSVA/AUCell/UCell 取 MF_vs_Control_test.tsv（BH 族为 gene-set × method × contrast 的 36 个检验）
+#  - GSVA/AUCell/UCell 取 MF_vs_Control_test.tsv（v15n：AUCell/UCell 去重后 24 个 BH 检验）
 #  - VIPER aREA 取 03e_viper_regulon_filtered.tsv 的 viper_complex_full.raw_fdr
 # 原先对 4 个 YAP/TAZ 检验单独做 BH，图上得到 1.0e-11 / 3.7e-12，而正文写的是 4.2e-11 / 1.6e-11。
 _fd = pd.read_csv(f"{BASE}/03_results/step1_endo_score/MF_vs_Control_test.tsv", sep="\t")

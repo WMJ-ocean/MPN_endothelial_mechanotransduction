@@ -61,7 +61,14 @@ run_strat <- function(dt, cols, resid = FALSE) {
 }
 
 raw_strat <- run_strat(scores, score_cols, resid = FALSE)
-raw_strat$fdr <- p.adjust(raw_strat$p_value, "BH")
+# Count AUCell/UCell once in BH; their p-values are identical.
+raw_strat$fdr <- NA_real_
+bh_keep <- raw_strat$method != "ucell"
+raw_strat$fdr[bh_keep] <- p.adjust(raw_strat$p_value[bh_keep], "BH")
+au <- which(raw_strat$method == "aucell"); uc <- which(raw_strat$method == "ucell")
+raw_strat$fdr[uc] <- raw_strat$fdr[au[match(
+  paste(raw_strat$subtype[uc], sub("^ucell_", "", raw_strat$score[uc])),
+  paste(raw_strat$subtype[au], sub("^aucell_", "", raw_strat$score[au])))]]
 
 cat("\n=== RAW scores: MF vs Control, stratified by subtype ===\n")
 print(raw_strat[order(raw_strat$subtype, raw_strat$score, raw_strat$method),

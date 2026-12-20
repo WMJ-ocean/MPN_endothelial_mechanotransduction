@@ -37,7 +37,12 @@ for(sc_ in score_cols){
     raw_delta=median(ra)-median(rb), raw_p=wilcox.test(ra,rb,exact=FALSE)$p.value,
     corr_delta=median(a)-median(b), corr_p=wt$p.value, corr_cliff=cd))
 }
-out$corr_fdr <- p.adjust(out$corr_p,"BH")
+# AUCell/UCell are one rank-based family for multiplicity correction.
+out$corr_fdr <- NA_real_
+bh_keep <- !grepl("^ucell_", out$score)
+out$corr_fdr[bh_keep] <- p.adjust(out$corr_p[bh_keep], "BH")
+out$corr_fdr[!bh_keep] <- out$corr_fdr[match(
+  sub("^ucell_", "aucell_", out$score[!bh_keep]), out$score)]
 print(out[,c("score","raw_delta","raw_p","corr_delta","corr_p","corr_cliff","corr_fdr")])
 
 write.table(out, file.path(base,"03_results/step1_endo_score","02_drift_corrected_scores.tsv"),

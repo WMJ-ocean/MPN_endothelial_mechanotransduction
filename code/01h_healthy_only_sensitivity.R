@@ -7,7 +7,15 @@
 # this script re-runs the MF-vs-control contrast against healthy donors ONLY
 # (n=81, 1.21-fold gap), both on raw scores and on library-size-residualized
 # scores, and also refits the residualization within MF+Healthy only.
-# BH-FDR family = all 12 score columns (same family as Table 2 / 01b).
+# BH-FDR family = 8 distinct method-family x gene-set tests; AUCell/UCell
+# share identical p-values and are counted once (UCell inherits AUCell FDR).
+bh_dedup_ucell <- function(x) {
+  keep <- !grepl("^ucell_", x$score)
+  x$fdr <- NA_real_
+  x$fdr[keep] <- p.adjust(x$p_value[keep], "BH")
+  x$fdr[!keep] <- x$fdr[match(sub("^ucell_", "aucell_", x$score[!keep]), x$score)]
+  x
+}
 
 suppressMessages({ library(data.table) })
 
@@ -39,7 +47,7 @@ panelA <- do.call(rbind, lapply(score_cols, function(s) {
              n_MF = length(a), n_Healthy = length(b),
              delta_median = t[["delta"]], p_value = t[["p"]], cliffs_delta = t[["cliff"]])
 }))
-panelA$fdr <- p.adjust(panelA$p_value, "BH")
+panelA <- bh_dedup_ucell(panelA)
 
 # --- panel B: residualized scores (primary fit, all cells), MF vs Healthy ---
 panelB <- do.call(rbind, lapply(resid_cols, function(s) {
@@ -49,7 +57,7 @@ panelB <- do.call(rbind, lapply(resid_cols, function(s) {
              n_MF = length(a), n_Healthy = length(b),
              delta_median = t[["delta"]], p_value = t[["p"]], cliffs_delta = t[["cliff"]])
 }))
-panelB$fdr <- p.adjust(panelB$p_value, "BH")
+panelB <- bh_dedup_ucell(panelB)
 
 # --- panel C: residualization refit within MF+Healthy only ---
 panelC <- do.call(rbind, lapply(score_cols, function(s) {
@@ -62,7 +70,7 @@ panelC <- do.call(rbind, lapply(score_cols, function(s) {
              n_MF = length(a), n_Healthy = length(b),
              delta_median = t[["delta"]], p_value = t[["p"]], cliffs_delta = t[["cliff"]])
 }))
-panelC$fdr <- p.adjust(panelC$p_value, "BH")
+panelC <- bh_dedup_ucell(panelC)
 
 out <- rbind(panelA, panelB, panelC)
 out <- out[, c("panel", "score", "n_MF", "n_Healthy", "delta_median", "p_value", "fdr", "cliffs_delta")]
