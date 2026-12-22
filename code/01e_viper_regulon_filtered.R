@@ -67,6 +67,14 @@ regulons <- c(
 regulons <- lapply(regulons, function(v) intersect(v, feat))
 regulons <- regulons[sapply(regulons, length) >= 3]
 
+# v15q: core and proliferation contain none of the five mesenchymal genes, so
+# their filtered versions are identical to the full versions. Collapse identical
+# target sets before scoring and BH correction; count each distinct test once.
+reg_key <- vapply(regulons, function(v) paste(sort(unique(v)), collapse = "|"), character(1))
+regulons <- regulons[!duplicated(reg_key)]
+regulons <- regulons[c("complex_full", "complex_filtered", "core_full",
+                       "adhesion_full", "adhesion_filtered", "proliferation_full")]
+
 cat("Regulon coverage (present/total) — full vs endothelium-filtered:\n")
 for (nm in names(regulons)) cat(sprintf("  %-22s %2d targets\n", nm, length(regulons[[nm]])))
 
@@ -126,6 +134,19 @@ cat("\n=== VIPER aREA (full vs endothelium-filtered): MF vs Control ===\n")
 print(out_tbl[, c("score","raw_delta","raw_fdr","corr_delta","corr_fdr","cor_lib_rho")])
 
 write.table(out_tbl, file.path(out, "03e_viper_regulon_filtered.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
-write.table(data.frame(cell = endo, nes_mat, libsize = lib[endo], grp = grp_endo),
+# Keep the legacy eight-column per-cell layout (duplicate filtered columns are
+# exact copies) while the summary table contains the six distinct tests.
+nes_out <- cbind(
+  nes_mat[, c("viper_complex_full", "viper_complex_filtered", "viper_core_full",
+              "viper_adhesion_full", "viper_proliferation_full")],
+  viper_core_filtered = nes_mat[, "viper_core_full"],
+  viper_adhesion_filtered = nes_mat[, "viper_adhesion_filtered"],
+  viper_proliferation_filtered = nes_mat[, "viper_proliferation_full"]
+)
+nes_out <- nes_out[, c("viper_complex_full", "viper_complex_filtered", "viper_core_full",
+                       "viper_adhesion_full", "viper_proliferation_full",
+                       "viper_core_filtered", "viper_adhesion_filtered",
+                       "viper_proliferation_filtered")]
+write.table(data.frame(cell = endo, nes_out, libsize = lib[endo], grp = grp_endo),
             file.path(out, "03e_viper_cells_filtered.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 cat("\nWrote 03e_viper_regulon_filtered.tsv and 03e_viper_cells_filtered.tsv\nDONE\n")

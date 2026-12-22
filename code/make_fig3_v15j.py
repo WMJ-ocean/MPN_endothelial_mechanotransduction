@@ -19,6 +19,7 @@ plt.rcParams.update({
     "axes.spines.top": False, "axes.spines.right": False,
 })
 DISEASE_COLORS = {"MF": "#C0392B", "Healthy": "#27AE60", "PostTX": "#2980B9"}
+DISEASE_LABEL = {"MF": "MF", "Healthy": "Remission", "PostTX": "PostTX"}
 ORDER = ["MF", "Healthy", "PostTX"]
 GENESETS = ["Hippo_core", "YAP_TAZ_target", "Mechanosensor", "Endo_junction"]
 GS_LABEL = {"Hippo_core": "Hippo core", "YAP_TAZ_target": "YAP/TAZ targets",
@@ -63,7 +64,8 @@ for ax, gs in zip(axes.flat, GENESETS):
     dis = np.array([r["disease"] for r in endo])
     for d in ORDER:
         m = dis == d
-        ax.scatter(x[m], y[m], s=4, alpha=0.4, color=DISEASE_COLORS[d], label=d, rasterized=True)
+        ax.scatter(x[m], y[m], s=4, alpha=0.4, color=DISEASE_COLORS[d],
+                   label=DISEASE_LABEL[d], rasterized=True)
     ax.set_title(GS_LABEL[gs], fontweight="bold")
     ax.set_xlabel("GSVA"); ax.set_ylabel("AUCell")
     if gs == "Hippo_core":

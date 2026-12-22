@@ -27,6 +27,8 @@ Scripts were written for the authors' local working tree and contain absolute pa
 
 **Multiplicity correction (v15n).** AUCell and UCell have identical ranks and p-values in this dataset (a constant score offset). They therefore contribute only once to each Benjamini–Hochberg family; UCell rows are retained in the result tables and inherit the corresponding AUCell FDR. Raw p-values and effect sizes are unchanged. `code/recalculate_fdr_v15n.R` documents the recalculation, and `results/v15n_fdr_changes.tsv` lists every adjusted value.
 
+**Six-regulon correction (v15q).** Table 3 reports six distinct aREA regulon tests. The filtered core and proliferation sets contain none of the five mesenchymal genes removed by the filter, so they are identical to their full sets and are counted once in BH. `03e_viper_regulon_filtered.tsv` now contains those six unique rows; the per-cell table retains its legacy duplicate filtered columns for backward compatibility. `code/recalculate_table3_bh_v15q.R` documents the recalculation. Raw p-values and effect sizes are unchanged.
+
 ## Pipeline order
 
 | Step | Script | Main outputs |
@@ -43,6 +45,7 @@ Scripts were written for the authors' local working tree and contain absolute pa
 | Sample-level and mixed-effects re-analysis | `03a_extract_sample_map.R`, `03b_sample_level_analysis.R` | `sample_map_endo.tsv`, `04_sample_level_pseudobulk.tsv`, `04a_sample_level_tests.tsv`, `04b_mixed_model_tests.tsv`, `04c_subtype_sample_level_tests.tsv`, `04d_within_sample_residualization.tsv` |
 | Sample-level depth check (Wilcoxon, LMM) | `verify_depth_v15l.R` | printed statistics; no table written |
 | BH deduplication audit | `recalculate_fdr_v15n.R` | updated FDR columns; `results/v15n_fdr_changes.tsv` |
+| Table 3 six-regulon BH | `recalculate_table3_bh_v15q.R` | updated `03e_viper_regulon_filtered.tsv` |
 | Figures | `make_figs_1_4.py`, `make_fig1_fig2_fig4_v15n.py`, `make_fig3_v15j.py`, `make_fig5.py`, `06_fig_subtype_stratified.R` | main figures |
 
 ## Result tables mapped to the manuscript
@@ -51,7 +54,7 @@ Scripts were written for the authors' local working tree and contain absolute pa
 - `step1_endo_score/MF_vs_Healthy_test.tsv`, `03g_healthy_only_sensitivity.tsv` — sensitivity contrasts against the GEO "Healthy" stratum only.
 - `step1_endo_score/group_summary.tsv` — per-group medians and Cliff's delta for Fig. 2.
 - `step1_endo_score/01_global_drift_endo.tsv`, `02_drift_corrected_cells.tsv` — per-cell library size and raw/residualised scores (Fig. 4, §3.3).
-- `step1_endo_score/03_viper_tf_activity.tsv`, `03e_viper_regulon_filtered.tsv` — VIPER aREA TEAD/TF activity (Table 3, Table 4).
+- `step1_endo_score/03_viper_tf_activity.tsv`, `03e_viper_regulon_filtered.tsv` — VIPER aREA TEAD/TF activity (Table 3, Table 4); the latter contains the six distinct regulon tests used for Table 3.
 - `step1_endo_score/03f_subtype_stratified_raw.tsv`, `03f_subtype_stratified_resid.tsv` — subtype-stratified raw and residualised scores (Table 5, Fig. 6).
 - `step1_endo_score/03h_annotation_concordance.tsv` — agreement between deposited labels and marker score (§3.1).
 - `step1_endo_score/04_sample_level_pseudobulk.tsv`, `04a_sample_level_tests.tsv`, `04b_mixed_model_tests.tsv`, `04c_subtype_sample_level_tests.tsv`, `04d_within_sample_residualization.tsv` — sample-level pseudobulk Wilcoxon tests, `lmer(score ~ group + (1|sample))` LRT, subtype sample-level tests and within-sample residualisation (Table S3, §3.9).
